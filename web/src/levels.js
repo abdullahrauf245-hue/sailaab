@@ -21,6 +21,7 @@ export const LANGS = [
   { key: 'ur', label: 'اردو', dir: 'rtl', font: 'nastaliq' },
   { key: 'sd', label: 'سنڌي', dir: 'rtl', font: 'naskh' },
   { key: 'pa', label: 'پنجابی', dir: 'rtl', font: 'nastaliq' },
+  { key: 'ps', label: 'پښتو', dir: 'rtl', font: 'naskh' },
   { key: 'en', label: 'EN', dir: 'ltr', font: 'latin' },
 ];
 

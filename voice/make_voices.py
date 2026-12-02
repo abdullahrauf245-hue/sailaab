@@ -1,6 +1,6 @@
 """Make the Khabardar voice notes.
 
-For every alert level (safe/watch/warning/danger) and language (ur/sd/pa/en):
+For every alert level (safe/watch/warning/danger) and language (ur/sd/pa/ps/en):
   1. If a human recording exists in voice/recordings/ (e.g. warning_ur.m4a),
      clean it up with ffmpeg and use it. Real voices always win.
   2. Otherwise, if another free voice tool made a file in voice/tts/
@@ -18,6 +18,7 @@ Usage (from the repo root):
   python voice/make_voices.py              # recordings + tts files + edge-tts for the rest
   python voice/make_voices.py --male       # male edge-tts voices instead of female
   python voice/make_voices.py --only-recordings   # skip edge-tts, keep its existing notes
+  python voice/make_voices.py --lang ps    # only remake one language (here Pashto)
 """
 
 import argparse
@@ -35,21 +36,23 @@ TTS_FILES = ROOT / "voice" / "tts"
 OUT = ROOT / "web" / "public" / "voice"
 
 LEVELS = ["safe", "watch", "warning", "danger"]
-LANGS = ["ur", "sd", "pa", "en"]
+LANGS = ["ur", "sd", "pa", "ps", "en"]
 RECORDING_EXTS = [".m4a", ".mp3", ".wav", ".ogg", ".opus", ".aac", ".amr", ".mp4"]
 MAX_SECONDS = 20
 MAX_SPEEDUP = 1.25  # never speed a note up by more than 25%, or it sounds rushed
 
 # edge-tts has no Sindhi or Punjabi voices, so those need human recordings
-# (or a file in voice/tts/).
+# (or a file in voice/tts/). Its Pashto voices are Afghan (ps-AF): a recording
+# from a Pashto speaker in Pakistan should replace them when we have one.
 TTS_VOICES = {
-    "female": {"ur": "ur-PK-UzmaNeural", "en": "en-IN-NeerjaNeural"},
-    "male": {"ur": "ur-PK-AsadNeural", "en": "en-IN-PrabhatNeural"},
+    "female": {"ur": "ur-PK-UzmaNeural", "ps": "ps-AF-LatifaNeural", "en": "en-IN-NeerjaNeural"},
+    "male": {"ur": "ur-PK-AsadNeural", "ps": "ps-AF-GulNawazNeural", "en": "en-IN-PrabhatNeural"},
 }
 
 # The text shows "1122", but people say it digit by digit.
 SPOKEN_FIXES = {
     "ur": {"1122": "وَن وَن ٹُو ٹُو"},
+    "ps": {"1122": "یو یو دوه دوه"},
     "en": {"1122": "one one two two"},
 }
 
@@ -117,6 +120,7 @@ async def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--male", action="store_true", help="use male edge-tts voices")
     parser.add_argument("--only-recordings", action="store_true", help="skip edge-tts")
+    parser.add_argument("--lang", choices=LANGS, help="only remake this language's notes")
     args = parser.parse_args()
 
     alerts = json.loads(ALERTS.read_text(encoding="utf-8"))
@@ -127,7 +131,7 @@ async def main():
     report = []
 
     for level in LEVELS:
-        for lang in LANGS:
+        for lang in ([args.lang] if args.lang else LANGS):
             entry = alerts[level][lang]
             dst = OUT / f"{level}_{lang}.mp3"
             recording = find_file(RECORDINGS, level, lang)
