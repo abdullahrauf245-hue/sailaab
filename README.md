@@ -1,5 +1,7 @@
 # Khabardar (خبردار)
 
+🏆 **1st place, Hackathon (Innovation Sprint) CYE 2026** · Team Puchkebataya
+
 **Flood warnings for your house, not your district.**
 
 *Khabardar* (خبردار) means "beware". It is the word our danger voice alert starts with. (The project began as Sailaab, "flood", which is why the repo keeps that name.)
